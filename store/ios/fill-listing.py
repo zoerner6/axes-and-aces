@@ -21,7 +21,7 @@ PHONE_FROM_APP = "6824769272"  # Brown Noise: its review contact phone is reused
 API = "https://api.appstoreconnect.apple.com"
 
 SUBTITLE = "Poker hands vs. monsters"
-KEYWORDS = "poker,cards,rpg,roguelike,monsters,fantasy,adventure,card battle,deckbuilder,dungeon,solitaire"
+KEYWORDS = "poker,cards,rpg,roguelike,monsters,fantasy,adventure,card battle,card game,dungeon,knight"
 PROMO = "Every fight is a hand of cards. Build the best poker hand you can and strike."
 SHOTS = {  # display type -> files (6.9-inch iPhone 1320x2868, 13-inch iPad 2048x2732)
     "APP_IPHONE_67": ["iphone69-1-story.png", "iphone69-2-fight.png", "iphone69-3-aces-bonus.png"],
