@@ -29,11 +29,8 @@ SHOTS = {  # display type -> files (6.9-inch iPhone 1320x2868, 13-inch iPad 2048
 }
 # China mainland needs a Security Assessment and an AIGC filing, so the app is not sold there.
 EXCLUDED_TERRITORIES = {"CHN"}
-REVIEW_NOTES = (
-    "No login needed. Tap NEW HERO, then START THE ADVENTURE. Leaderboards and cloud backup are anonymous "
-    "(a random save code, no account). The game runs from files inside the app; the monster clips stream "
-    "from axesandaces.com when online and fall back to still art offline."
-)
+# The full App Review notes (the answers to Apple's 2.1 questions) live in review-notes.txt.
+REVIEW_NOTES = (HERE / "review-notes.txt").read_text(encoding="utf-8").strip()
 
 
 def token():
@@ -166,12 +163,14 @@ def main():
         call("PATCH", f"/v1/appInfoLocalizations/{loc['id']}", {"data": {"type": "appInfoLocalizations", "id": loc["id"],
              "attributes": {"subtitle": SUBTITLE, "privacyPolicyUrl": "https://axesandaces.com/privacy.html"}}})
 
-    # Age rating (Apple's 2025 schema): fantasy violence only. Leaderboard nicknames count as user content.
+    # Age rating (Apple's 2025 schema). Fantasy violence; a tavern with drinks and a bar brawl, and a strange
+    # drink or mushroom to try (alcohol/drug references); zombies, mummies, werewolves and a lich (horror).
+    # That lands at 13+, matching privacy.html. Leaderboard nicknames count as user content.
     ar = call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]
     none = "NONE"
     call("PATCH", f"/v1/ageRatingDeclarations/{ar['id']}", {"data": {"type": "ageRatingDeclarations", "id": ar["id"], "attributes": {
-        "alcoholTobaccoOrDrugUseOrReferences": none, "contests": none, "gamblingSimulated": none,
-        "gunsOrOtherWeapons": none, "horrorOrFearThemes": none, "matureOrSuggestiveThemes": none,
+        "alcoholTobaccoOrDrugUseOrReferences": "INFREQUENT_OR_MILD", "contests": none, "gamblingSimulated": none,
+        "gunsOrOtherWeapons": none, "horrorOrFearThemes": "INFREQUENT_OR_MILD", "matureOrSuggestiveThemes": none,
         "medicalOrTreatmentInformation": none, "profanityOrCrudeHumor": none,
         "sexualContentGraphicAndNudity": none, "sexualContentOrNudity": none,
         "violenceCartoonOrFantasy": "INFREQUENT_OR_MILD", "violenceRealistic": none,

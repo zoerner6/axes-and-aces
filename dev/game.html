@@ -1149,6 +1149,12 @@ body{background-color:#100c0a;background-image:radial-gradient(rgba(255,255,255,
 .lb li{display:grid;grid-template-columns:2em 1fr auto;gap:8px;align-items:center;background:#120d0b;border:2px solid #000;border-radius:8px;padding:6px 10px}
 .lb li span{font-family:var(--f-num);color:var(--parch-dim)}.lb li b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb li em{font-style:normal;font-family:var(--f-num);font-weight:700;color:var(--gold)}
 .lb li:nth-child(1) span{color:#ffd35c}.lb li.me{box-shadow:inset 0 0 0 2px var(--gold)}
+.lb li{grid-template-columns:2em 1fr auto auto}.lb li .lb-acts{display:flex;gap:4px}
+.lb-act{font:inherit;font-size:.72rem;font-weight:800;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--wood-3);color:var(--parch-dim);cursor:pointer;min-height:28px}
+.lb li.ask{grid-template-columns:1fr;background:#2a1512;text-align:left}
+.lb-ask p{margin:0 0 6px!important;font-size:.95rem!important;text-align:left}.lb-ask .row{display:flex;gap:6px;flex-wrap:wrap}.lb-ask .btn{flex:1;font-size:.85rem}
+.lb-ask .btn.lb-yes{background:linear-gradient(#5a3c0c,#2a1b06)!important;color:#ffd35c!important}
+.lb-help{font-size:.78rem!important;margin-top:6px!important}.lb-help a{color:var(--gold)}
 .lb-tabs{width:100%}.lb-tabs .btn{flex:1;font-size:.8rem}
 .cloud-code{font-family:var(--f-num);font-weight:700;font-size:clamp(1.4rem,6vw,2rem);letter-spacing:.12em;text-align:center;background:#f3e6c8;color:#16100d;border:3px solid #000;border-radius:10px;box-shadow:4px 4px 0 #000;padding:10px;user-select:all}
 .lb-tabs .btn:not(.ghost){background:linear-gradient(#5a3c0c,#2a1b06)!important;color:#ffd35c!important}
@@ -3920,6 +3926,11 @@ document.addEventListener('click', e=>{
     case 'dailyNext': dailyNextFight(); break;
     case 'dailyQuit': dailyQuit(); break;
     case 'lb': lbPanel(t.dataset.board); break;
+    case 'lbReport': lbAsk={id:t.dataset.id, kind:'report'}; lbRefresh(); break;
+    case 'lbHide': lbAsk={id:t.dataset.id, kind:'hide'}; lbRefresh(); break;
+    case 'lbNo': lbAsk=null; lbRefresh(); break;
+    case 'lbYes': lbAnswer(t.dataset.id); break;
+    case 'lbUnhide': e&&e.preventDefault&&e.preventDefault(); store.set('hidden_players',[]); lbRefresh(); toast('Hidden players shown again'); break;
     case 'postScore': postScore(t.dataset.board, +t.dataset.score, t); break;
     case 'cloud': cloudPanel(); break;
     case 'cloudSave': cloudSave(false); break;
@@ -4223,8 +4234,42 @@ async function api(path, body){
 const myName = ()=>store.get('aa_name','');
 function nameRow(){ return `<div class="name-row"><label for="lbName">Your name</label><input id="lbName" maxlength="20" placeholder="Sir Edward" value="${(myName()||'').replace(/"/g,'')}"></div>`; }
 function readName(){ const v=(($('lbName')||{}).value||'').trim().slice(0,20); if(v) store.set('aa_name',v); return v; }
-function scoreList(rows, mine){ if(!rows||!rows.length) return '<p class="menu-note">No scores yet. Be the first!</p>';
-  return `<ol class="lb">${rows.map((r,i)=>`<li class="${mine&&r.name===mine?'me':''}"><span>${i+1}</span><b>${String(r.name).replace(/</g,'')}</b><em>${fmt(r.score)}</em></li>`).join('')}</ol>`; }
+/* Leaderboard names are typed by players, so every name other than your own has Report and Hide
+   (App Store guideline 1.2). Report hides the name for everyone until we review it and emails us.
+   Hide this player keeps that name off the leaderboard on this device only. Names are also
+   word-filtered on the server when they are posted. */
+const REPORT_EMAIL='hello@goldstandardweb.com';
+const escH = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const lbKey = n=>String(n||'').trim().toLowerCase();
+const hiddenNames = ()=>{ const v=store.get('hidden_players',[]); return Array.isArray(v)?v:[]; };
+const reportedIds = ()=>{ const v=store.get('reported_scores',[]); return Array.isArray(v)?v:[]; };
+let lbRows=[], lbMine='', lbAsk=null;
+function scoreList(rows, mine){ lbRows=Array.isArray(rows)?rows:[]; lbMine=mine||''; lbAsk=null; return lbHtml(); }
+function lbHtml(){
+  const hid=new Set(hiddenNames()), rep=new Set(reportedIds().map(String));
+  const shown=lbRows.filter(r=>!hid.has(lbKey(r.name)) && !rep.has(String(r.id)));
+  const nHidden=lbRows.length-shown.length;
+  const help=`<p class="menu-note lb-help">Report sends a name to us and hides it for everyone until we review it, within 24 hours. Hide keeps a player off your leaderboard on this device.${hid.size?` <a href="#" data-act="lbUnhide">Show hidden players (${hid.size})</a>`:''} Questions or a name to remove: ${REPORT_EMAIL}</p>`;
+  if(!shown.length) return `<p class="menu-note">${nHidden?'No other scores to show.':'No scores yet. Be the first!'}</p>${lbRows.length?help:''}`;
+  return `<ol class="lb">${shown.map((r,i)=>{
+    const me=lbMine&&r.name===lbMine, id=escH(r.id), nm=escH(r.name);
+    if(lbAsk&&String(lbAsk.id)===String(r.id)) return `<li class="ask"><div class="lb-ask">${lbAsk.kind==='report'
+      ?`<p>Report <b>${nm}</b>? It's hidden for everyone until we review it.</p><div class="row"><button class="btn lb-yes" data-act="lbYes" data-id="${id}">Report this name</button><button class="btn ghost" data-act="lbNo">Cancel</button></div>`
+      :`<p>Hide <b>${nm}</b> from your leaderboard on this device?</p><div class="row"><button class="btn lb-yes" data-act="lbYes" data-id="${id}">Hide this player</button><button class="btn ghost" data-act="lbNo">Cancel</button></div>`}</div></li>`;
+    const acts=(me||r.id==null)?'<i></i>':`<span class="lb-acts"><button class="lb-act" data-act="lbReport" data-id="${id}" aria-label="Report ${nm}">Report</button><button class="lb-act" data-act="lbHide" data-id="${id}" aria-label="Hide this player: ${nm}">Hide</button></span>`;
+    return `<li class="${me?'me':''}"><span>${i+1}</span><b>${nm}</b><em>${fmt(r.score)}</em>${acts}</li>`; }).join('')}</ol>${help}`;
+}
+function lbRefresh(){ const el=$('lbList'); if(el) el.innerHTML=lbHtml(); }
+async function lbAnswer(id){
+  const ask=lbAsk; if(!ask||String(ask.id)!==String(id)) return;
+  const row=lbRows.find(r=>String(r.id)===String(id)); lbAsk=null;
+  if(ask.kind==='hide'){ if(row){ const h=hiddenNames(); const k=lbKey(row.name); if(!h.includes(k)){ h.push(k); store.set('hidden_players',h); } }
+    lbRefresh(); toast('Player hidden on this device'); return; }
+  const r=reportedIds(); if(!r.includes(String(id))){ r.push(String(id)); store.set('reported_scores',r.slice(-200)); }
+  lbRefresh();
+  try{ await api('report-score',{id:String(id)}); toast('Thanks. The name is hidden while we review it.'); }
+  catch(e){ toast(`Report saved on this device. You can also email ${REPORT_EMAIL}`); }
+}
 async function lbPanel(board){
   board=board||'daily';
   openPanel(`<div class="eyebrow">Hall of Heroes</div><h2>Leaderboard</h2>

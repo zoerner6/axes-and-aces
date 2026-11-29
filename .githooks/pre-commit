@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs before every commit: types, lint (security rules, zero warnings), all tests with the coverage floor,
+# known vulnerabilities in shipped code, and leaked secrets. Any failure stops the commit.
+# Skip only in an emergency: git commit --no-verify (and say why in the commit message).
+echo "pre-commit: running npm run check"
+npm run check --silent || { echo "pre-commit: checks failed, commit stopped"; exit 1; }

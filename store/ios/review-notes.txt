@@ -1,0 +1,31 @@
+Thank you for the review. Answers to each question:
+
+1. SCREEN RECORDING
+Attached. Recorded on a physical iPhone, from app launch: creating a hero, the cloud-save code screen, the story, a card fight, the in-game merchant (in-game gold only), the hand guide, the leaderboard with Report and Hide, and cloud save. The app has no accounts, so there is no registration, login or account deletion. It has no purchases of any kind.
+
+2. PURPOSE AND AUDIENCE
+Axes & Aces is a single-player fantasy card adventure for players 13 and older. You fight monsters by building poker-ranked hands from a standard 52-card deck: a pair is a weak hit, a full house a strong one. You win gold, gear and spells as you follow a 10-quest story.
+
+There is NO real-money gambling, betting or wagering of any kind. Nothing is staked on a hand, there are no chips, no casino games, no prizes and no in-app purchases. Poker hand rankings are only used to decide how hard your attack hits. In-game gold is earned in fights and spent at an in-game merchant on potions and gear. It can't be bought, sold, cashed out or traded.
+
+3. SETUP
+No login or demo account is needed. Open the app, tap New hero, type a name, tap Start the adventure, then tap the button at the bottom of the save-code screen. Everything is free and unlocked from the start.
+- Menu (top bar): Daily Challenge, Achievements, Leaderboard, Cloud save, Save, New game.
+- Leaderboard: optional. A player posts a score with a nickname from the Daily Challenge result or the defeat screen. Names are word-filtered when posted, and offensive names are refused.
+- To report a name: Menu > Leaderboard > Highest level. Tap Report next to any name, then Report this name. The name is hidden for everyone right away and sent to us. We review every report within 24 hours.
+- To block a player: tap Hide next to a name, then Hide this player. That player no longer shows on this device. Show hidden players (below the list) brings them back.
+- The Highest level board has a few test names from our team (GSW Tester 1-5) so Report and Hide can be tried. Contact for reports: hello@goldstandardweb.com (also on axesandaces.com/privacy.html).
+- Cloud save: the game makes a random 16-character code. There's no account, email or device ID. Typing the code on another device restores the hero.
+
+4. EXTERNAL SERVICES
+- Our own server at axesandaces.com (Netlify hosting and functions) with a Neon PostgreSQL database: leaderboard names and scores, plus cloud-save copies of game progress keyed by the random code.
+- axesandaces.com also streams the optional monster video clips. Offline, the game shows still art instead.
+- Google Fonts: the game's typefaces (system fonts are used offline).
+- Facebook's share page opens only if the player taps Share on Facebook.
+No sign-in service, payments, analytics, advertising, tracking or AI services are used. The game itself runs entirely from files inside the app.
+
+5. REGIONAL DIFFERENCES
+None. The game is the same in every region, in English. The Daily Challenge uses the device's date. The app isn't offered in China mainland.
+
+6. REGULATED INDUSTRIES
+None. No real-money gaming, no gambling, no health, financial or other regulated content. The game is published by Gold Standard Web LLC.

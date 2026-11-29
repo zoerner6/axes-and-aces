@@ -28,5 +28,9 @@ export const json = (body, status = 200) =>
 export const preflight = (req) =>
   req.method === "OPTIONS" ? new Response(null, { status: 204, headers: cors }) : null;
 
+// Every board a score can be posted to. Monster Farkle (farkle.html) and Monster Solitaire post to their own.
+export const BOARDS = ["daily", "level", "farkle", "farkle_daily", "solitaire", "solitaire_daily"];
+export const isDaily = (board) => board === "daily" || board === "farkle_daily" || board === "solitaire_daily";
+
 export const cleanName = (n) =>
   String(n || "").replace(/[^\p{L}\p{N} _.'-]/gu, "").trim().slice(0, 20);

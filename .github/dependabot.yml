@@ -1,0 +1,11 @@
+# Weekly pull requests for library updates with security fixes. Takes effect once this repo is on GitHub.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-tools:
+        dependency-type: development
